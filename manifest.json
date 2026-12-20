@@ -3,7 +3,7 @@
   "name": "KINGSMAN MANAGEMENT SYSTEM",
   "short_name": "KINGSMAN",
   "description": "Kingsman order and payment management system",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
