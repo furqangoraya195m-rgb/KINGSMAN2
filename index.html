@@ -44,11 +44,24 @@
     <button id="pinCancel" class="btn" style="width:100%;margin-top:8px;display:none" onclick="cancelChangePin()">Cancel</button>
   </div>
 </div>
-<nav>
-  <button class="active" onclick="showTab('new',this)">New Order</button>
-  <button onclick="showTab('pending',this)">Pending Orders</button>
-  <button onclick="showTab('summary',this)">Summary</button>
+
+<nav aria-label="Main navigation">
+  <button class="active" onclick="showTab('new',this)">
+    <span class="nav-icon">♔</span>
+    <span>New Order</span>
+  </button>
+
+  <button onclick="showTab('pending',this)">
+    <span class="nav-icon">▤</span>
+    <span>Pending Orders</span>
+  </button>
+
+  <button onclick="showTab('summary',this)">
+    <span class="nav-icon">▥</span>
+    <span>Summary</span>
+  </button>
 </nav>
+
 <main>
 <section id="new" class="panel active">
   <h2 id="formHeading">New Order</h2>
