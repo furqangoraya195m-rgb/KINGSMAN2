@@ -1,5 +1,5 @@
 /* Kingsman frontend. Cloudflare API contract is isolated here; Worker is not modified. */
-const API_URL = 'https://kingsman-api.furqangoraya195m.workers.dev//';
+const API_URL = 'https://kingsman-api.furqangoraya195m.workers.dev';
 let selectedPendingId = null;
 let currentArrears = [];
 let syncBusy = false;
@@ -127,16 +127,96 @@ function hasMeasurementValue(value){
   if(!v)return false;
   return !/^[-+]?0+(?:\.0+)?(?:\s*(?:in|inch|inches|cm|mm))?$/i.test(v);
 }
+
 async function selectPending(id){
-  selectedPendingId=id;const r=await getOrder(id);if(!r)return;
-  const labels=[['Lambai','Lambai'],['Bazu','Bazu'],['Teera','Teera'],['Gala','Gala'],['Shirt','Shirt'],['Chati','Chati'],['Qamar','Qamar'],['Shalwar','Shalwar'],['Paincha','Paincha']];
-  const measures=labels.filter(([k])=>hasMeasurementValue(r[k])).map(([k,l])=>`<div class="detail-measure"><span>${l}</span><b>${esc(r[k])}</b></div>`).join('');
-  const tafseel=String(r.Tafseel??r.Details??r.details??r.detail??r.description??'').trim();
+  selectedPendingId=id;
+  const r=await getOrder(id);
+  if(!r)return;
+
+  const labels=[
+    ['Lambai','Lambai'],
+    ['Bazu','Bazu'],
+    ['Teera','Teera'],
+    ['Gala','Gala'],
+    ['Shirt','Shirt'],
+    ['Chati','Chati'],
+    ['Qamar','Qamar'],
+    ['Shalwar','Shalwar'],
+    ['Paincha','Paincha']
+  ];
+
+  const measures=labels
+    .filter(([k])=>hasMeasurementValue(r[k]))
+    .map(([k,l])=>`
+      <div class="detail-measure">
+        <span>${l}</span>
+        <b>${esc(r[k])}</b>
+      </div>
+    `).join('');
+
+  const tafseel=String(
+    r.Tafseel??r.Details??r.details??r.detail??r.description??''
+  ).trim();
+
   const frontJaib=yesNo(r['Front Jaib']??r.frontPocket);
   const shalwarJaib=yesNo(r['Shalwar Jaib']??r.shalwarPocket);
-  const sideJaib=String(r['Side Jaib']??r.sidePocketQty??'0').trim()||'0';
-  $('pendingDetails').innerHTML=`<div class="card"><h2>Order Details</h2><b>${esc(r['Customer Name'])}</b><br>Contact: ${esc(r['Contact No'])}<br>Address: ${esc(r.Address)}<br>Order ID: ${esc(r.ID)}<br>Order Date: ${esc(r.Date)}<br>Received Date: ${esc(r['Order Receiving Date'])}<br>Expected Delivery: ${esc(r['Expected Delivery Date'])}<br>Total: Rs. ${money(r['Total Amount'])}<br>Received: Rs. ${money(r.Received)}<br>Arrears: Rs. ${money(r.Arrears)}<br>Ready: ${esc(yesNo(r.Ready))} · Delivered: ${esc(yesNo(r.Delivered))}</div><div class="measure-card"><h3>Measurements</h3><div class="detail-grid">${measures||'<p class="muted">No measurements entered.</p>'}</div><div class="pocket-details"><h3>Jaib Details</h3><p><b>Front Jaib:</b> ${frontJaib}</p><p><b>Side Jaib:</b> ${esc(sideJaib)}</p><p><b>Shalwar Jaib:</b> ${shalwarJaib}</p></div><div class="tafseel-details"><h3>Tafseel / Details</h3><p>${tafseel?esc(tafseel).replace(/\n/g,'<br>'):'No details entered.'}</p></div></div><div class="actions"><button class="btn gold" onclick="setReady('${esc(r.ID)}')">${r.Ready==='Yes'?'Unmark Ready':'Mark Ready'}</button><button class="btn green" onclick="setDelivered('${esc(r.ID)}')">Mark Delivered</button><button class="btn" onclick="receivePayment('${esc(r.ID)}')">Receive Payment</button><button class="btn" onclick="editOrder('${esc(r.ID)}')">Edit Order</button><button class="btn" onclick="sendOrderWhatsApp('${esc(r.ID)}')">WhatsApp</button><button class="btn danger" onclick="deleteOrder('${esc(r.ID)}')">Delete Order</button></div>`;
+  const sideJaib=String(r['Side Jaib']??r.sidePocketQty??'0').trim();
+
+  const pocketItems=[
+    frontJaib==='Yes'?'Front Jaib: Yes':'',
+    shalwarJaib==='Yes'?'Shalwar Jaib: Yes':'',
+    Number(sideJaib)>0?'Side Jaibs: '+esc(sideJaib):''
+  ].filter(Boolean).join(' &nbsp; | &nbsp; ');
+
+  $('pendingDetails').innerHTML=`
+    <div class="card">
+      <h2>Order Details</h2>
+      <b>${esc(r['Customer Name'])}</b><br>
+      Contact: ${esc(r['Contact No'])}<br>
+      Address: ${esc(r.Address)}<br>
+      Order ID: ${esc(r.ID)}<br>
+      Order Date: ${esc(r.Date)}<br>
+      Received Date: ${esc(r['Order Receiving Date'])}<br>
+      Expected Delivery: ${esc(r['Expected Delivery Date'])}<br>
+      Total: Rs. ${money(r['Total Amount'])}<br>
+      Received: Rs. ${money(r.Received)}<br>
+      Arrears: Rs. ${money(r.Arrears)}<br>
+      Ready: ${esc(yesNo(r.Ready))} ·
+      Delivered: ${esc(yesNo(r.Delivered))}
+    </div>
+
+    <div class="measure-card">
+      <h3>Measurements</h3>
+
+      <div class="detail-grid">
+        ${measures||'<p class="muted">No measurements entered.</p>'}
+      </div>
+
+      ${pocketItems?`
+        <div class="pocket-details">
+          ${pocketItems}
+        </div>
+      `:''}
+
+      <div class="tafseel-details">
+        <h3>Detail</h3>
+        <p>${tafseel?esc(tafseel).replace(/\n/g,'<br>'):' '}</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn gold" onclick="setReady('${esc(r.ID)}')">
+        ${r.Ready==='Yes'?'Unmark Ready':'Mark Ready'}
+      </button>
+      <button class="btn green" onclick="setDelivered('${esc(r.ID)}')">Mark Delivered</button>
+      <button class="btn" onclick="receivePayment('${esc(r.ID)}')">Receive Payment</button>
+      <button class="btn" onclick="editOrder('${esc(r.ID)}')">Edit Order</button>
+      <button class="btn" onclick="sendOrderWhatsApp('${esc(r.ID)}')">WhatsApp</button>
+      <button class="btn danger" onclick="deleteOrder('${esc(r.ID)}')">Delete Order</button>
+    </div>
+  `;
 }
+
 async function deleteOrder(id){
   const r=await getOrder(id);if(!r)return;
   if(!confirm(`Delete order ${r.ID} (${r['Customer Name']})? This cannot be undone.`))return;
