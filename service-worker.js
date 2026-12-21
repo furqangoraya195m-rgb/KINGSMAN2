@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'kingsman-single-sheet-v7';
+const CACHE_NAME = 'kingsman-single-sheet-v8';
 
 const APP_FILES = [
   './',
@@ -15,7 +15,6 @@ const APP_FILES = [
   './icons/icon-512.png'
 ];
 
-// New version install
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -25,7 +24,6 @@ self.addEventListener('install', event => {
   self.skipWaiting();
 });
 
-// Activate new version and remove old cache
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
@@ -43,14 +41,12 @@ self.addEventListener('activate', event => {
   self.clients.claim();
 });
 
-// Receive update activation message
 self.addEventListener('message', event => {
   if (event.data?.action === 'SKIP_WAITING') {
     self.skipWaiting();
   }
 });
 
-// Always check network first for latest files
 self.addEventListener('fetch', event => {
   const request = event.request;
 
@@ -61,52 +57,31 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // HTML files: always get latest version
-  if (
-    request.mode === 'navigate' ||
-    request.destination === 'document'
-  ) {
-    event.respondWith(
-      fetch(request, { cache: 'no-store' })
-        .then(response => {
-          if (response && response.ok) {
-            const copy = response.clone();
-
-            event.waitUntil(
-              caches.open(CACHE_NAME).then(cache =>
-                cache.put(request, copy)
-              )
-            );
-          }
-
-          return response;
-        })
-        .catch(() =>
-          caches.match(request).then(cached =>
-            cached || caches.match('./index.html')
-          )
-        )
-    );
-
-    return;
-  }
-
-  // Other files: network first, cache fallback
   event.respondWith(
-    fetch(request, { cache: 'no-store' })
-      .then(response => {
+    fetch(request, {cache:'no-store'})
+      .then(async response => {
         if (response && response.ok) {
           const copy = response.clone();
 
-          event.waitUntil(
-            caches.open(CACHE_NAME).then(cache =>
-              cache.put(request, copy)
-            )
-          );
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, copy);
         }
 
         return response;
       })
-      .catch(() => caches.match(request))
+      .catch(async () => {
+        const cached = await caches.match(request);
+
+        if (cached) return cached;
+
+        if (
+          request.mode === 'navigate' ||
+          request.destination === 'document'
+        ) {
+          return caches.match('./index.html');
+        }
+
+        return Response.error();
+      })
   );
 });
