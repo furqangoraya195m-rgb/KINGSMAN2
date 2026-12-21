@@ -211,3 +211,128 @@ button{cursor:pointer}
   input,select{font-size:15px;padding:10px}
   #pendingList .order-chip{grid-template-columns:1fr 1.2fr 1fr}
 }
+
+/* ===== KINGSMAN FINAL VISUAL FIX ===== */
+
+/* Background photo clearly visible */
+body {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(5, 20, 38, .18) 0%,
+      rgba(5, 20, 38, .12) 100%
+    ),
+    url("./images/kingsman-bg.png") center center / cover fixed no-repeat;
+}
+
+/* Login background photo */
+#pinGate {
+  background:
+    linear-gradient(rgba(8, 43, 85, .48), rgba(8, 43, 85, .35)),
+    url("./images/kingsman-bg.png") center center / cover no-repeat;
+}
+
+/* Compact form fields and value boxes */
+.field {
+  margin-bottom: 7px;
+}
+
+.grid2,
+.measure-grid {
+  gap: 7px;
+}
+
+.measure-field {
+  margin-bottom: 5px;
+}
+
+.measure-field label {
+  font-size: 15px;
+  margin-bottom: 3px;
+}
+
+.measure-field input,
+.measure-field select {
+  min-height: 38px;
+  padding: 8px 9px;
+  font-size: 15px;
+}
+
+input,
+select,
+textarea {
+  min-height: 39px;
+  padding: 9px 10px;
+}
+
+/* Pending order measurement boxes */
+#pendingDetails .measure-card {
+  gap: 8px;
+  padding: 10px;
+}
+
+#pendingDetails .measure-card .detail-measure {
+  min-height: 76px;
+  padding: 8px 4px;
+  gap: 5px;
+  font-size: 16px;
+}
+
+#pendingDetails .measure-card .detail-measure span:first-child {
+  font-size: 15px;
+}
+
+#pendingDetails .measure-card .detail-measure b {
+  font-size: 20px;
+}
+
+/* Pocket value boxes */
+#pendingDetails .pocket-details {
+  gap: 6px;
+}
+
+#pendingDetails .pocket-details .detail-measure {
+  min-height: 70px;
+  padding: 7px 3px;
+  gap: 5px;
+  font-size: 15px;
+}
+
+#pendingDetails .pocket-details .detail-measure span:first-child {
+  font-size: 14px;
+}
+
+#pendingDetails .pocket-details .detail-measure b {
+  font-size: 18px;
+}
+
+/* Keep sidebar buttons exactly as before */
+nav {
+  gap: 12px;
+}
+
+nav button {
+  min-height: 82px;
+  padding: 12px 5px;
+}
+
+/* Mobile background and compact fields */
+@media (max-width: 700px) {
+  body {
+    background-position: center center;
+    background-attachment: scroll;
+  }
+
+  .grid2,
+  .measure-grid {
+    gap: 6px;
+  }
+
+  .measure-field input,
+  .measure-field select {
+    min-height: 36px;
+    padding: 7px;
+    font-size: 14px;
+  }
+}
+
