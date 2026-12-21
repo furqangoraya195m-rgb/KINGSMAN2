@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kingsman-single-sheet-v5';
+const CACHE_NAME = 'kingsman-single-sheet-v6';
 const APP_FILES = [
   './', './index.html', './style.css', './app.js',
   './database/db.js', './database/headers.json', './js/login.js',
