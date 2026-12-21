@@ -1,5 +1,5 @@
 /* Kingsman frontend. Cloudflare API contract is isolated here; Worker is not modified. */
-const API_URL = 'https://crimson-mode-c1a3.furqangoraya195m.workers.dev/';
+const API_URL = 'https://kingsman-api.furqangoraya195m.workers.dev//';
 let selectedPendingId = null;
 let currentArrears = [];
 let syncBusy = false;
