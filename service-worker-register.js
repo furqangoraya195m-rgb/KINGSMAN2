@@ -4,14 +4,22 @@ if ('serviceWorker' in navigator) {
     try {
       const registration = await navigator.serviceWorker.register(
         './service-worker.js',
-        { updateViaCache: 'none' }
+        {updateViaCache:'none'}
       );
 
-      await registration.update();
+      let refreshing = false;
 
-      registration.addEventListener('updatefound', () => {
-        const worker = registration.installing;
+      navigator.serviceWorker.addEventListener(
+        'controllerchange',
+        () => {
+          if (!refreshing) {
+            refreshing = true;
+            window.location.reload();
+          }
+        }
+      );
 
+      function watchWorker(worker) {
         if (!worker) return;
 
         worker.addEventListener('statechange', () => {
@@ -19,23 +27,26 @@ if ('serviceWorker' in navigator) {
             worker.state === 'installed' &&
             navigator.serviceWorker.controller
           ) {
-            worker.postMessage({ action: 'SKIP_WAITING' });
+            worker.postMessage({action:'SKIP_WAITING'});
           }
         });
+      }
+
+      registration.addEventListener('updatefound', () => {
+        watchWorker(registration.installing);
       });
 
-      let refreshing = false;
+      // Check immediately whenever the app opens.
+      if (registration.installing) {
+        watchWorker(registration.installing);
+      }
 
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!refreshing) {
-          refreshing = true;
-          window.location.reload();
-        }
-      });
+      await registration.update();
 
+      // Check again when the app becomes visible.
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
-          registration.update();
+          registration.update().catch(console.warn);
         }
       });
 
